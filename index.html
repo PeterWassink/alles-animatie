@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alles Animatie — Kennisbank</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            },
+            accent: {
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtiele scrollbar voor zijbalk & tabellen */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      details { open: true; }
+    }
+    /* Smooth accordion indicator */
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .accordion-chevron { transform: rotate(180deg); }
+    .accordion-chevron { transition: transform 0.2s ease; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Mobiele backdrop voor zijbalk -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden no-print"></div>
+
+  <div class="min-h-screen flex">
+    <!-- Zijbalk Navigatie (Desktop vast, Mobiel uitschuifbaar) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-slate-900 text-slate-100 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out no-print">
+      <!-- Merk / Titel -->
+      <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <!-- Inline SVG filmframe/keyframe icoon -->
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-base tracking-tight leading-tight text-white">Alles Animatie</h1>
+            <p class="text-[11px] text-slate-400 font-medium">Kennisbank • HKU</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Sluit menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 5 Hoofdpijlers Navigatie -->
+      <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Categorieën</p>
+        <div id="categoryNav" class="space-y-1"></div>
+
+        <!-- Snelle Tag-filters in zijbalk -->
+        <div class="pt-6">
+          <div class="flex items-center justify-between px-3 mb-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Filter op tag</p>
+            <button id="clearTagBtn" class="text-[11px] text-indigo-400 hover:text-indigo-300 hidden">Wis</button>
+          </div>
+          <div id="sidebarTags" class="flex flex-wrap gap-1.5 px-2"></div>
+        </div>
+      </nav>
+
+      <!-- Footer zijbalk -->
+      <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button id="themeToggle" class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors font-medium">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Donkere modus</span>
+          </button>
+          <button onclick="window.print()" title="Print of sla op als PDF" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+          </button>
+        </div>
+        <p class="leading-relaxed">Samengesteld door <span class="text-slate-200 font-medium">Peter Wassink</span>. Werkt volledig lokaal (Nextcloud-ready).</p>
+      </div>
+    </aside>
+
+    <!-- Hoofdinhoud -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Header met Zoekbalk -->
+      <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div class="flex items-center gap-3">
+            <!-- Mobiele menu knop -->
+            <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Open menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+
+            <!-- Live Zoekbalk -->
+            <div class="relative flex-1 max-w-2xl">
+              <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="Zoek op techniek, studio, software, artiest, tag of boek..."
+                class="w-full pl-11 pr-20 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm transition-all"
+              />
+              <kbd class="hidden sm:inline-flex items-center gap-0.5 absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md">
+                Ctrl+K
+              </kbd>
+            </div>
+
+            <!-- Reset filters knop -->
+            <button id="resetAllBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              Reset
+            </button>
+          </div>
+
+          <!-- Actieve filter-indicator & mobiele pills -->
+          <div id="mobileCategoryPills" class="flex lg:hidden gap-2 overflow-x-auto pt-3 pb-1 no-scrollbar"></div>
+        </div>
+      </header>
+
+      <!-- Hero / Introductie -->
+      <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl">
+          <div class="relative z-10 max-w-3xl space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-200">
+              <span>🎬</span>
+              <span>Gecureerd door Peter Wassink • Animatie Kennisbank</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Alles Animatie</h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Bronnen, technieken, tutorials, Nederlandse & internationale studio's, cheatsheets en inspiratie voor animatiestudenten. Gebruik de zoekbalk (<code class="px-1.5 py-0.5 rounded bg-white/10 text-indigo-200 text-xs">/</code> of <code class="px-1.5 py-0.5 rounded bg-white/10 text-indigo-200 text-xs">Ctrl+K</code>) of filter via de 5 hoofdpijlers links.
+            </p>
+          </div>
+          <!-- Decoratieve cirkels -->
+          <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+          <div class="absolute right-24 -bottom-20 w-56 h-56 rounded-full bg-violet-500/20 blur-3xl pointer-events-none"></div>
+        </section>
+
+        <!-- Resultaten teller -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 dark:text-slate-400">
+          <p id="resultsSummary" class="font-medium"></p>
+          <div id="activeFilterBadges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Dynamische Content Container (wordt gevuld door JS) -->
+        <div id="contentContainer" class="space-y-8"></div>
+
+        <!-- Lege staat wanneer geen resultaten -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800">
+          <p class="text-4xl mb-3">🔍</p>
+          <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200">Geen resultaten gevonden</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Probeer een andere zoekterm of reset je actieve filters.</p>
+          <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors">
+            Alle filters wissen
+          </button>
+        </div>
+      </main>
+
+      <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>Alles Animatie — Kennisbank samengesteld door Peter Wassink (HKU).</p>
+        <p>Volledig zelfstandig HTML-bestand • Geen tracking of backend vereist.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA: Rijke, gecureerde data uit het document van Peter Wassink
+    // =========================================================================
+
+    const CATEGORIES = [
+      { id: 'all', label: 'Alles', icon: '📚', desc: 'Overzicht van alle 5 pijlers' },
+      { id: 'start', label: 'Start & Basis', icon: '🧭', desc: '12 principes, vakjargon, snelheden' },
+      { id: 'productie', label: 'Productie & Regie', icon: '🎬', desc: 'Story, acting, timing, FX & geluid' },
+      { id: 'software', label: 'Software & Tutorials', icon: '🛠️', desc: 'TVPaint, Blender, Moho, apps' },
+      { id: 'inspiratie', label: 'Inspiratie & Archief', icon: '✨', desc: 'Technieken, artiesten, boeken' },
+      { id: 'werkveld', label: 'Werkveld & Praktijk', icon: '💼', desc: 'Studio\'s, festivals, freelance, AI' },
+    ];
+
+    const POPULAR_TAGS = [
+      '#2D', '#3D', '#StopMotion', '#TVPaint', '#Blender',
+      '#Moho', '#Cheatsheet', '#Referentie', '#HKU-Alumni', '#OpenSource', '#Story'
+    ];
+
+    // 1. De 12 principes (Thomas & Johnston) + Hjalti's moderne herindeling
+    const PRINCIPLES_12 = [
+      { n: 1, title: 'Squash and stretch', text: 'Geeft gewicht en flexibiliteit aan objecten. Belangrijkste regel: het volume blijft gelijk (langer = smaller).' },
+      { n: 2, title: 'Anticipation', text: 'Bereidt het publiek voor op een actie (bijv. door de knieën buigen voor een sprong, of ergens heen kijken).' },
+      { n: 3, title: 'Staging', text: 'De presentatie van een idee zodat het onmiskenbaar duidelijk is via silhouet, licht, camera en compositie.' },
+      { n: 4, title: 'Straight ahead vs. Pose to pose', text: 'Werkproces-keuze: frame voor frame vooruit (dynamisch/los) of eerst key-poses tekenen en daarna opvullen (controle/compositie).' },
+      { n: 5, title: 'Follow through & overlapping action', text: 'Losse delen (haar, kleding, staart) bewegen door nadat het lichaam stopt en lopen qua timing achter op de kern ("drag").' },
+      { n: 6, title: 'Slow in and slow out (Ease)', text: 'Bewegingen hebben tijd nodig om te versnellen en af te remmen: meer tekeningen rond de extremen, minder in het midden.' },
+      { n: 7, title: 'Arcs', text: 'Natuurlijke bewegingen volgen gebogen bogen (behalve mechanische bewegingen). Volg de arc van ledematen of geworpen objecten.' },
+      { n: 8, title: 'Secondary action', text: 'Ondersteunende acties (zwaaien tijdens lopen, gezichtsuitdrukking) die de hoofdactie versterken zonder af te leiden.' },
+      { n: 9, title: 'Timing', text: 'Het aantal frames voor een actie. Bepaalt snelheid, gewicht, emotie en persoonlijkheid.' },
+      { n: 10, title: 'Exaggeration', text: 'Overdrijven van poses, timing of spacing zodat animatie niet statisch of saai oogt.' },
+      { n: 11, title: 'Solid drawing', text: 'Rekening houden met volume, gewicht, 3D-vorm, anatomie en licht/schaduw. Vermijd "twins" (symmetrische, levenloze poses).' },
+      { n: 12, title: 'Appeal', text: 'Charisma van een personage — geldt ook voor schurken of monsters. Een duidelijk, interessant ontwerp maakt dat we willen kijken.' },
+    ];
+
+    const HJALTI_PRINCIPLES = [
+      'Timing & Rhythm', 'Spacing', 'Squash & Stretch', 'Anticipation', 'Drag and Follow',
+      'Asymmetry', 'Overlapping Action', 'Secondary Action', 'Exaggeration', 'Consistency',
+      'Staging & Clarity', 'Nr. 13: Readability & Focus'
+    ];
+
+    // Terminologie / vaktaal
+    const TERMINOLOGY = [
+      { term: 'KEY drawing', def: 'De verhalende tekening die de essentie van de actie laat zien.' },
+      { term: 'EXTREME', def: 'De meest uiterste poses in een animatie.' },
+      { term: 'BREAKDOWN', def: 'De tekening die de bewegingscurve (arc) tussen twee keys bepaalt.' },
+      { term: 'INBETWEEN', def: 'De tussenliggende tekeningen die de actie tussen keys en breakdowns opvullen.' },
+      { term: 'Timing', def: 'Aantal frames tussen keyframes (snelheid/ritme).' },
+      { term: 'Spacing', def: 'De afstand tussen elementen van de tekening van frame tot frame.' },
+      { term: 'Spacing chart', def: 'Schema met timing ten behoeve van het inbetweenen van een ge-keyframede scène.' },
+      { term: 'Tie Down', def: 'Definitieve tekeningen, maar nog niet volledig gecleaned.' },
+      { term: 'Clean-up', def: 'Definitieve tekenlijnen (mag afhankelijk van stijl ook ruw zijn).' },
+      { term: 'Smears', def: 'Tekening die een vorm uitrekt en functioneert als motion blur.' },
+      { term: 'Multiples', def: 'Meerdere instanties van een ledemaat binnen één frame als motion blur.' },
+      { term: 'Favouring', def: 'Een inbetween dichter bij een bepaalde key zetten (zorgt voor ease-in of ease-out).' },
+      { term: 'Overshoot', def: 'Een vorm schiet voorbij de eindpositie voordat hij tot rust komt.' },
+      { term: 'Settle', def: 'Het tot rust komen van de vorm na een beweging.' },
+      { term: 'Thumbnails', def: 'Klein formaat schetsjes voor storyboarding/posing om niet te veel tijd in details te stoppen.' },
+    ];
+
+    // Stuff and its speed (25 fps singles)
+    const SPEEDS_DATA = [
+      { item: 'Vallende bal (schouderhoogte)', note: 'ca. 13 frames tot de grond (25fps)', kmh: '-', cmfr: '-' },
+      { item: 'Sneeuw', note: '139 cm/sec', kmh: '~5', cmfr: '6 cm/fr' },
+      { item: 'Regen', note: '555–970 cm/sec', kmh: '20–35', cmfr: '22–39 cm/fr' },
+      { item: 'Mens (wandelen)', note: '1,4 m/sec', kmh: '5', cmfr: '5,6 cm/fr' },
+      { item: 'Mens (rennen)', note: '8,3 m/sec', kmh: '30', cmfr: '33 cm/fr' },
+      { item: 'Slechtvalk (Falcon)', note: '89 m/sec', kmh: '320', cmfr: '356 cm/fr' },
+      { item: 'Cheetah (Jachtluipaard)', note: '31 m/sec', kmh: '112', cmfr: '124 cm/fr' },
+      { item: 'Leeuw / Gazelle / Gnoe', note: '22 m/sec', kmh: '79', cmfr: '88 cm/fr' },
+      { item: 'Paard', note: '21 m/sec', kmh: '75', cmfr: '84 cm/fr' },
+      { item: 'Kat / Grizzlybeer', note: '13 m/sec', kmh: '47', cmfr: '47 cm/fr' },
+      { item: 'Muis', note: '3,6 m/sec', kmh: '13', cmfr: '13 cm/fr' },
+    ];
+
+    // Studio Database (Werkveld & Praktijk)
+    const STUDIOS = [
+      { name: 'Anikey', city: 'Den Haag', country: 'NL', types: ['2D'], hku: true, desc: 'Grote 2D-animatiestudio. YouTube-series, korte films, eigen producties.' },
+      { name: 'BeastAnimation', city: 'BE / NL', country: 'BE', types: ['2D', 'StopMotion'], hku: false, desc: '2D-animatie, stop-motion, storyboarding en compositing.' },
+      { name: 'Frame Order', city: 'Utrecht', country: 'NL', types: ['2D'], hku: true, desc: '2D-animatiestudio, eigen YouTube-series, korte animaties en opdrachtfilms.' },
+      { name: 'IlLuster', city: 'Utrecht', country: 'NL', types: ['2D'], hku: false, desc: '2D-animatiestudio: shorts, series en features.' },
+      { name: 'Job, Joris & Marieke', city: 'Utrecht', country: 'NL', types: ['3D', '2D'], hku: false, desc: 'Bekende animatiestudio uit Utrecht (korte films, muziekvideo\'s).' },
+      { name: 'Studio Plumeau', city: 'Utrecht', country: 'NL', types: ['2D'], hku: true, desc: '2D-animatiestudio, opdrachtfilms en eigen producties.' },
+      { name: 'Ka-ching Cartoons', city: 'Rotterdam', country: 'NL', types: ['2D', 'StopMotion'], hku: false, desc: '2D-animatie en stop-motion: shorts, series en features.' },
+      { name: 'Submarine', city: 'Amsterdam', country: 'NL', types: ['2D', '3D'], hku: true, desc: 'NL\'s grootste animatiestudio, internationale series en films.' },
+      { name: 'Buck', city: 'Amsterdam', country: 'NL', types: ['2D', '3D'], hku: false, desc: 'Global creative company (LA, NY, Amsterdam, Sydney).' },
+      { name: 'Mooves', city: 'Amsterdam', country: 'NL', types: ['2D'], hku: false, desc: 'Produceert voornamelijk korte films met focus op storytelling.' },
+      { name: 'In 60 Seconds', city: 'Amsterdam', country: 'NL', types: ['2D'], hku: true, desc: 'Grote commerciële studio voor uitleganimaties (After Effects).' },
+      { name: 'Pedri Animation', city: 'Ankeveen', country: 'NL', types: ['StopMotion'], hku: false, desc: 'Gespecialiseerde stop-motion studio.' },
+      { name: 'Trik-Trak', city: 'Breda', country: 'NL', types: ['StopMotion'], hku: false, desc: 'Stop-motion en VFX tweemansstudio.' },
+      { name: 'Niels Hoebers', city: 'Eindhoven', country: 'NL', types: ['StopMotion'], hku: false, desc: 'Regisseur stop-motion, groot atelier.' },
+      { name: '5AM', city: 'Amsterdam-Noord', country: 'NL', types: ['StopMotion'], hku: false, desc: 'Stop-motion en compositing, ruimte voor eigen opdrachten.' },
+      { name: 'Aardman Animations', city: 'Bristol', country: 'UK', types: ['StopMotion', '3D'], hku: false, desc: 'Wereldberoemd om klei-animatie (Wallace & Gromit).' },
+      { name: 'Cartoon Saloon', city: 'Kilkenny', country: 'IE', types: ['2D'], hku: false, desc: 'Bekend van Song of the Sea, Wolfwalkers, The Breadwinner.' },
+      { name: 'Studio AKA', city: 'London', country: 'UK', types: ['2D', '3D'], hku: false, desc: 'Prijswinnende commercials en shorts (o.a. Grant Orchard).' },
+      { name: 'Sun Creature', city: 'Copenhagen', country: 'DK', types: ['2D'], hku: false, desc: 'Moderne 2D-animatie van hoge kwaliteit.' },
+      { name: 'Studio Ghibli', city: 'Tokyo', country: 'JP', types: ['2D'], hku: false, desc: 'Legendarische Japanse animatiestudio.' },
+      { name: 'Folimage', city: 'Bourg-lès-Valence', country: 'FR', types: ['2D', 'StopMotion'], hku: false, desc: 'Toonaangevende Franse arthouse animatiestudio.' },
+      { name: 'Miyu Productions', city: 'Paris', country: 'FR', types: ['2D', 'StopMotion'], hku: true, desc: 'Productie en distributie van internationale shorts.' },
+    ];
+
+    // Hoofd-kennisbank kaarten (doorzoekbaar en filterbaar)
+    const RESOURCE_CARDS = [
+      // === PRODUCTIE & REGIE ===
+      {
+        category: 'productie',
+        section: 'Storytelling',
+        title: 'Matt Stone & Trey Parker — "But / Therefore"',
+        description: 'Gouden verhaalregel: als je tussen beats "en toen" ("and then") kunt zetten is je verhaal saai. Gebruik oorzaak-gevolg: "maar" ("but") of "daarom" ("therefore").',
+        tags: ['#Story', '#Referentie'],
+        links: []
+      },
+      {
+        category: 'productie',
+        section: 'Storytelling',
+        title: 'Andrew Stanton — Make Me Care & 2+2',
+        description: 'Regisseur van Finding Nemo & WALL-E: geef het publiek niet 4, maar 2+2. Elk sterk personage heeft een "spine" (innerlijke motor).',
+        tags: ['#Story'],
+        links: []
+      },
+      {
+        category: 'productie',
+        section: 'Storytelling',
+        title: 'John Yorke — Into the Woods',
+        description: 'Verhalen ordenen chaos en zijn dialectisch (Thesis → Antithesis → Synthesis). Fractale structuur die geldt voor films, scènes én beats.',
+        tags: ['#Story', '#Referentie'],
+        links: []
+      },
+      {
+        category: 'productie',
+        section: 'Storytelling',
+        title: 'AGORA & 8 Regels voor een Kort Verhaal',
+        description: 'Action, Goals, Obstacles, Resolution, Again. Plus de 8 regels (o.a. "Start as close to the end as possible" & "Every character should want something").',
+        tags: ['#Story', '#Cheatsheet'],
+        links: []
+      },
+      {
+        category: 'productie',
+        section: 'Storytelling',
+        title: 'Akira Kurosawa — 6 Questions',
+        description: '1. Wie is het? 2. Wat willen ze? 3. Waarom lukt het niet? 4. Wat doen ze eraan? 5. Waarom werkt dat niet? 6. Hoe eindigt het?',
+        tags: ['#Story', '#Cheatsheet'],
+        links: []
+      },
+      {
+        category: 'productie',
+        section: 'Storyboarding & Regie',
+        title: 'Storyboarding Bronnen & Analyses',
+        description: 'Floobynooby (compositie), RadHowTo blog, Wolfwalkers: the Story behind Story (Medium), en Kiki\'s Delivery Service storyboard (Internet Archive).',
+        tags: ['#Story', '#2D', '#Referentie'],
+        links: [
+          { label: 'Floobynooby Comp', url: 'http://www.floobynooby.com/comp1.html' },
+          { label: 'RadHowTo Blog', url: 'https://radhowto.blogspot.com/' },
+          { label: 'Arcs over live-action', url: 'https://vimeo.com/156915323' },
+        ]
+      },
+      {
+        category: 'productie',
+        section: 'Storyboarding & Regie',
+        title: 'Editing & Camera: Walter Murch & The Shot List',
+        description: 'Boek: "In the Blink of an Eye" (Walter Murch). Plus video-uitleg over camera shots, framing en compositie (Hitchcock: grootte in frame = belang in verhaal).',
+        tags: ['#Referentie', '#Story'],
+        links: []
+      },
+      {
+        category: 'productie',
+        section: 'Acting & Referenties',
+        title: 'Acting for Animation & Live-Action Inspiratie',
+        description: 'Ed Hooks (Acting for animation), Buster Keaton, Charlie Chaplin, Jacques Tati, Ten Meter Tower (NYT 2017) en double-takes.',
+        tags: ['#Referentie', '#2D', '#3D'],
+        links: [
+          { label: 'Yves Lebreton (Mime)', url: 'https://www.youtube.com/watch?v=q5Dxr83oxI4' },
+          { label: 'George Carl (Comedy)', url: 'https://www.youtube.com/watch?v=kXyzDPZx5oI' },
+          { label: 'Horton acting ref', url: 'https://www.youtube.com/watch?v=ouaspd_dr5o' },
+        ]
+      },
+      {
+        category: 'productie',
+        section: 'Acting & Referenties',
+        title: 'Nederlandstalige Audio voor Acting-lessen',
+        description: 'Unieke lijst met rake NL-audio: Wim T. Schippers, Koot & Bie, Rembo & Rembo, Man bijt hond, Tiny en Lau, BOB Podcast (VPRO), 2Doc / Radio Doc.',
+        tags: ['#Referentie', '#Cheatsheet'],
+        links: [
+          { label: '2Doc / Radio Doc', url: 'https://www.2doc.nl/documentaires/series/radio-doc.html' }
+        ]
+      },
+      {
+        category: 'productie',
+        section: 'Timing, Walks, Runs & FX',
+        title: 'Ones, Twos, Threes & Walks',
+        description: 'Richard Williams on Animating Walks, 100 walks (Kevin Parry), Daniel LaBelle, Klaus Walk Cycle Mash Up (SPA Studios), en James Baxter 4-legged walk.',
+        tags: ['#2D', '#3D', '#Referentie'],
+        links: [
+          { label: 'Felix Sputnik Vimeo', url: 'https://vimeo.com/user6854833' },
+          { label: '100 Days of Walkcycles', url: 'https://medium.com/@justgoscha/100daysofwalkcycles' },
+        ]
+      },
+      {
+        category: 'productie',
+        section: 'Timing, Walks, Runs & FX',
+        title: 'Smears & 2D SFX Animatie',
+        description: 'Marcel Tigchelaar (smears in Blender), animationsmears.tumblr.com, Adam Phillips (Chluaid), Ron Douchet (FlashFX), "Essential Effects" (Mauro Maressa) & "Elemental Magic" (Joseph Gilland).',
+        tags: ['#2D', '#Blender', '#Referentie'],
+        links: [
+          { label: 'Adam Phillips 2D FX', url: 'https://chluaid.gumroad.com/l/bcafx' },
+          { label: 'FlashFX Blog', url: 'https://flashfx.blogspot.com/' },
+        ]
+      },
+      {
+        category: 'productie',
+        section: 'Geluid & Techniek',
+        title: 'Gratis Geluidseffecten & Muziek',
+        description: 'Freesound.org, BBC Sound Effects, Macaulay Library (natuurgeluiden) en Looperman (gratis loops & samples). Plus unscripted audio (MoonBird, Creature Comforts).',
+        tags: ['#Cheatsheet', '#Referentie'],
+        links: [
+          { label: 'Freesound.org', url: 'https://freesound.org/' },
+          { label: 'BBC Sound Effects', url: 'https://sound-effects.bbcrewind.co.uk/' },
+          { label: 'Cartoon Brew Unscripted', url: 'http://www.cartoonbrew.com/ideas-commentary/how-filmmakers-use-unscripted-audio-in-animation-a-survey-from-moonbird-to-waltz-with-bashir-87698.html' },
+        ]
+      },
+      {
+        category: 'productie',
+        section: 'Geluid & Techniek',
+        title: 'DCP Resolutie (Productie Technisch)',
+        description: '2048 × 1080 is "Full Container 1.85", wat licht wordt bijgesneden naar 1998 × 1080 voor een "1.85 Flat" DCP master.',
+        tags: ['#Cheatsheet'],
+        links: []
+      },
+
+      // === SOFTWARE & TUTORIALS ===
+      {
+        category: 'software',
+        section: '2D & Rigging',
+        title: 'TVPaint Animation (11.5+)',
+        description: 'Industriestandaard voor 2D bitmap frame-by-frame. HKU-studenten kortingscode: NLHKU. Bekijk ook Tonko House demos en de reeks "Adventures in Inbetweening".',
+        tags: ['#2D', '#TVPaint', '#HKU-Alumni'],
+        links: [
+          { label: 'TVPaint Website', url: 'https://www.tvpaint.com/' },
+          { label: 'TVPaint Forum', url: 'https://forum.tvpaint.com/' },
+          { label: 'TVPaint Vimeo Demo', url: 'https://vimeo.com/143565821' },
+        ]
+      },
+      {
+        category: 'software',
+        section: '2D & Rigging',
+        title: 'Moho 14 (Cut-out & Rigging)',
+        description: 'Digitale cut-out op basis van vector & bone rigging. Bekijk de webinars van Víctor Paredes en hybride workflows (o.a. Darcy Woodbridge & Lukas Krepel scripts).',
+        tags: ['#2D', '#Moho'],
+        links: [
+          { label: 'Moho Step-by-Step', url: 'https://www.youtube.com/watch?v=h8aC6YYlwjE' },
+          { label: 'Advanced Bone Rigging', url: 'https://www.youtube.com/watch?v=-IUyMqcMAHM' },
+        ]
+      },
+      {
+        category: 'software',
+        section: '2D & Rigging',
+        title: 'ToonBoom Harmony',
+        description: 'Krachtige 2D productie-software voor zowel frame-by-frame als geavanceerde cut-out rigs. Leer X-sheet, Onion Skin, Layers en Blendmodes.',
+        tags: ['#2D'],
+        links: [
+          { label: 'ToonBoom Harmony', url: 'https://www.toonboom.com/' },
+          { label: 'Interface Overview', url: 'https://learn.toonboom.com/modules/harmony-interface-overview2' },
+        ]
+      },
+      {
+        category: 'software',
+        section: 'Open Source & 3D',
+        title: 'Blender & Grease Pencil',
+        description: 'Gratis open-source krachtpatser voor 3D én 2D (Grease Pencil). Aanraders: Pepe School Land (brushes), SPA Studios, Ian Hubert en Blender Studio.',
+        tags: ['#3D', '#2D', '#Blender', '#OpenSource'],
+        links: [
+          { label: 'Blender.org', url: 'https://www.blender.org/' },
+          { label: 'Pepe School Land', url: 'https://www.youtube.com/@PepeSchoolLand' },
+        ]
+      },
+      {
+        category: 'software',
+        section: 'Open Source & 3D',
+        title: 'Open Source Tools voor elke Student',
+        description: 'Krita (2D tekenen/animeren), OpenToonz (2D), PureRef (referentie-prikbord), Audacity (audio), DaVinci Resolve (montage/kleur), AnimDessin2 (Photoshop plugin).',
+        tags: ['#OpenSource', '#2D', '#Cheatsheet'],
+        links: [
+          { label: 'OpenToonz', url: 'https://opentoonz.github.io/e/index.html' },
+          { label: 'PureRef', url: 'https://www.pureref.com/' },
+        ]
+      },
+      {
+        category: 'software',
+        section: 'Stop-Motion & Tablet Apps',
+        title: 'Dragonframe 5 & iPad/Android Apps',
+        description: 'Dragonframe 5 is dé standaard voor stop-motion. Mobiele apps: Callipeg, RoughAnimator, Procreate, Clip Studio Paint EX en TVPaint voor Android.',
+        tags: ['#StopMotion', '#2D'],
+        links: [
+          { label: 'Dragonframe', url: 'https://www.dragonframe.com/' },
+          { label: 'RoughAnimator', url: 'https://www.roughanimator.com/' },
+        ]
+      },
+
+      // === INSPIRATIE & ARCHIEF ===
+      {
+        category: 'inspiratie',
+        section: 'Animatietechnieken',
+        title: 'Vroege Apparaten & Pixilation',
+        description: 'Thaumatrope, Zoetrope (andygiger.com), Zoopraxiscope, Phenakistoscope. Pixilation: Neighbours (Norman McLaren), Luminaris (Juan Pablo Zaramella), Sledgehammer (Aardman).',
+        tags: ['#StopMotion', '#Referentie'],
+        links: []
+      },
+      {
+        category: 'inspiratie',
+        section: 'Animatietechnieken',
+        title: 'Rotoscope, Cut-out, Olieverf, Strata-cut & Zand',
+        description: 'Rotoscope (Max Fleischer, Take on Me, Undone, Waking Life). Cut-out (Jiri Trnka, Emma Vakarelova). Olieverf op glas (Aleksandr Petrov, Marcus Armitage). Strata-cut (David Daniels). Zand (Sébastien Laudenbach).',
+        tags: ['#2D', '#StopMotion', '#Referentie'],
+        links: [
+          { label: 'Over Dinner (Olieverf)', url: 'https://vimeo.com/77703872' },
+          { label: 'My Dad (Pastels/TVPaint)', url: 'https://vimeo.com/99997078' },
+        ]
+      },
+      {
+        category: 'inspiratie',
+        section: 'Vliegende Camera (2D)',
+        title: '2D Geanimeerde Camerabewegingen',
+        description: 'Iconische voorbeelden van dynamisch 2D camerawerk: Old Box (Paul Driessen), Airy Me, About Face, Prometheus Bound, Handgetekend 3D, The Fly (Ferenc Rofusz).',
+        tags: ['#2D', '#Referentie'],
+        links: [
+          { label: 'Old Box (Paul Driessen)', url: 'https://www.youtube.com/watch?v=1OawYLWXOvc#t=214' },
+          { label: 'Cuushe — Airy Me', url: 'https://vimeo.com/70463623' },
+          { label: 'About Face', url: 'https://www.youtube.com/watch?v=P-NbblR9Xk0' },
+          { label: 'Prometheus Bound', url: 'https://vimeo.com/4756153' },
+          { label: 'Handgetekend 3D', url: 'https://www.youtube.com/watch?v=4C8kgAA4xO8' },
+        ]
+      },
+      {
+        category: 'inspiratie',
+        section: 'Artiesten & Tekenaars',
+        title: 'Animatie Meesters (JP / EU / VS)',
+        description: 'Japan: Maasaki Yuasa, Satoshi Kon, Shinya Ohira, Koji Morimoto, Yoshinori Kanada, Takeshi Honda. Europa: Paul Driessen, Michael Dudok de Wit, Gerrit van Dijk, Hisko Hulsing, Joanna Quinn, Jonathan Djob Nkondo. VS: Glenn Keane, Chuck Jones, Bill Plympton, Spencer Wan.',
+        tags: ['#2D', '#Referentie'],
+        links: [
+          { label: 'Jonathan Djob Nkondo', url: 'https://vimeo.com/164884034' },
+        ]
+      },
+      {
+        category: 'inspiratie',
+        section: 'Artiesten & Tekenaars',
+        title: 'Invloedrijke Tekenaars & Illustrators',
+        description: 'Moebius (Jean Giraud), André Franquin, Winsor McCay, Heinrich Kley, T.S. Sullivant, Carl Barks, Ronald Searle, Taiyo Matsumoto, Robert Crumb, Thé Tjong-Khing.',
+        tags: ['#Referentie', '#2D'],
+        links: []
+      },
+      {
+        category: 'inspiratie',
+        section: 'Boeken & Websites',
+        title: 'Essentiële Boeken & Online Bronnen',
+        description: 'Boeken: Animator\'s Survival Kit, Illusion of Life, Drawn to Life (1 & 2). Sites: Cartoon Brew, Catsuka, Sakugabooru, Character Design References, 11 Second Club, Zippy Frames.',
+        tags: ['#Referentie', '#Cheatsheet'],
+        links: [
+          { label: 'Character Design Library', url: 'https://characterdesignreferences.com/visual-library' },
+          { label: 'Sakugabooru', url: 'https://sakuga.yshi.org/' },
+          { label: 'Cartoon Brew', url: 'https://www.cartoonbrew.com/' },
+        ]
+      },
+
+      // === WERKVELD & PRAKTIJK ===
+      {
+        category: 'werkveld',
+        section: 'Festivals',
+        title: 'Belangrijke Animatiefestivals',
+        description: 'KABOOM! (Amsterdam/Utrecht), Annecy (FR), ITFS Stuttgart (DE), Playgrounds (Eindhoven/Amsterdam), VOID (Kopenhagen), Go-Short (Nijmegen).',
+        tags: ['#Referentie'],
+        links: []
+      },
+      {
+        category: 'werkveld',
+        section: 'Freelance Praktijk',
+        title: 'Mike Monteiro — "F*ck You, Pay Me"',
+        description: 'Verplichte kost voor elke creatieve freelancer over contracten, opdrachtgevers en betaald krijgen voor je werk.',
+        tags: ['#Cheatsheet'],
+        links: []
+      },
+      {
+        category: 'werkveld',
+        section: 'Artificial Intelligence',
+        title: 'AI: Filosofie, Ethiek & Tools',
+        description: 'Bewust gescheiden van het ambacht. Bronnen: Alan Kay (Dynabook), James Bridle (New Dark Age), Dave McKean, Steven Zapata (The end of art) en tools als Runway / Stable Diffusion / Wonder Studio.',
+        tags: ['#Referentie'],
+        links: []
+      },
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      category: 'all',
+      tag: null,
+      search: '',
+      studioFilterType: 'all',
+      studioOnlyHku: false,
+    };
+
+    // =========================================================================
+    // THEME (Dark / Light mode)
+    // =========================================================================
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        themeIcon.textContent = '☀️';
+        themeLabel.textContent = 'Lichte modus';
+      } else {
+        htmlEl.classList.remove('dark');
+        themeIcon.textContent = '🌙';
+        themeLabel.textContent = 'Donkere modus';
+      }
+      try { localStorage.setItem('alles-animatie-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    // Standaard: lichte modus met donkere zijbalk (of opgeslagen voorkeur)
+    const savedTheme = (() => { try { return localStorage.getItem('alles-animatie-theme'); } catch (e) { return null; } })();
+    applyTheme(savedTheme === 'dark');
+
+    themeToggle.addEventListener('click', () => {
+      applyTheme(!htmlEl.classList.contains('dark'));
+    });
+
+    // =========================================================================
+    // MOBILE SIDEBAR
+    // =========================================================================
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    document.getElementById('openSidebarBtn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    });
+    const closeSidebar = () => {
+      sidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    };
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+
+    // =========================================================================
+    // SEARCH & KEYBOARD SHORTCUTS (Ctrl+K or /)
+    // =========================================================================
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value.trim().toLowerCase();
+      renderAll();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === '/' && document.activeElement !== searchInput && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+        searchInput.blur();
+      }
+    });
+
+    function resetAllFilters() {
+      state.category = 'all';
+      state.tag = null;
+      state.search = '';
+      state.studioFilterType = 'all';
+      state.studioOnlyHku = false;
+      searchInput.value = '';
+      renderNav();
+      renderAll();
+    }
+    document.getElementById('resetAllBtn').addEventListener('click', resetAllFilters);
+    document.getElementById('clearTagBtn').addEventListener('click', () => {
+      state.tag = null;
+      renderNav();
+      renderAll();
+    });
+
+    // =========================================================================
+    // RENDER NAVIGATIE
+    // =========================================================================
+    function renderNav() {
+      const navEl = document.getElementById('categoryNav');
+      const mobilePills = document.getElementById('mobileCategoryPills');
+      navEl.innerHTML = '';
+      mobilePills.innerHTML = '';
+
+      CATEGORIES.forEach(cat => {
+        const active = state.category === cat.id;
+        // Desktop zijbalk item
+        const btn = document.createElement('button');
+        btn.className = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
+          active
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        }`;
+        btn.innerHTML = `
+          <span class="text-lg leading-none">${cat.icon}</span>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold truncate">${cat.label}</div>
+            <div class="text-[11px] truncate ${active ? 'text-indigo-200' : 'text-slate-400'}">${cat.desc}</div>
+          </div>
+        `;
+        btn.onclick = () => {
+          state.category = cat.id;
+          closeSidebar();
+          renderNav();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        navEl.appendChild(btn);
+
+        // Mobiele pill
+        const pill = document.createElement('button');
+        pill.className = `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+          active
+            ? 'bg-indigo-600 text-white'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+        }`;
+        pill.textContent = `${cat.icon} ${cat.label}`;
+        pill.onclick = () => {
+          state.category = cat.id;
+          renderNav();
+          renderAll();
+        };
+        mobilePills.appendChild(pill);
+      });
+
+      // Tags in zijbalk
+      const tagsEl = document.getElementById('sidebarTags');
+      tagsEl.innerHTML = '';
+      document.getElementById('clearTagBtn').classList.toggle('hidden', !state.tag);
+
+      POPULAR_TAGS.forEach(tag => {
+        const active = state.tag === tag;
+        const tBtn = document.createElement('button');
+        tBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+          active
+            ? 'bg-indigo-500 text-white'
+            : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+        }`;
+        tBtn.textContent = tag;
+        tBtn.onclick = () => {
+          state.tag = active ? null : tag;
+          closeSidebar();
+          renderNav();
+          renderAll();
+        };
+        tagsEl.appendChild(tBtn);
+      });
+    }
+
+    // Helper: controleer of tekst matcht met zoekopdracht
+    function matchesSearch(text) {
+      if (!state.search) return true;
+      return text.toLowerCase().includes(state.search);
+    }
+
+    // =========================================================================
+    // RENDER HOOFDINHOUD
+    // =========================================================================
+    function renderAll() {
+      const container = document.getElementById('contentContainer');
+      const emptyState = document.getElementById('emptyState');
+      const summary = document.getElementById('resultsSummary');
+      const filterBadges = document.getElementById('activeFilterBadges');
+
+      container.innerHTML = '';
+      filterBadges.innerHTML = '';
+      let totalRenderedBlocks = 0;
+
+      // Actieve filter badges tonen
+      if (state.tag) {
+        filterBadges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">Tag: ${state.tag}</span>`;
+      }
+      if (state.search) {
+        filterBadges.innerHTML += `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Zoek: "${state.search}"</span>`;
+      }
+
+      const showSection = (catId) => state.category === 'all' || state.category === catId;
+
+      // -----------------------------------------------------------------------
+      // 1. START & BASIS (12 principes, Terminologie, Stuff & its speed)
+      // -----------------------------------------------------------------------
+      if (showSection('start')) {
+        const matchPrinciples = (!state.tag || state.tag === '#2D' || state.tag === '#3D' || state.tag === '#Referentie') &&
+          (matchesSearch('12 principes thomas johnston illusion of life hjalti hjalmarson readability focus') ||
+           PRINCIPLES_12.some(p => matchesSearch(p.title + ' ' + p.text)));
+
+        const matchTerms = (!state.tag || state.tag === '#Cheatsheet' || state.tag === '#2D') &&
+          (matchesSearch('terminologie vaktaal woordenlijst') ||
+           TERMINOLOGY.some(t => matchesSearch(t.term + ' ' + t.def)));
+
+        const matchSpeeds = (!state.tag || state.tag === '#Cheatsheet' || state.tag === '#Referentie') &&
+          (matchesSearch('stuff and its speed snelheid sneeuw regen mens valk cheetah leeuw kat muis 25fps') ||
+           SPEEDS_DATA.some(s => matchesSearch(s.item + ' ' + s.note)));
+
+        if (matchPrinciples || matchTerms || matchSpeeds) {
+          const sec = document.createElement('section');
+          sec.className = 'space-y-4';
+          sec.innerHTML = `<h3 class="text-xl font-bold tracking-tight flex items-center gap-2"><span>🧭</span> Start & Basis</h3>`;
+
+          if (matchPrinciples) {
+            totalRenderedBlocks++;
+            const acc = document.createElement('details');
+            acc.className = 'group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
+            if (state.search || state.category === 'start') acc.open = true;
+            acc.innerHTML = `
+              <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="font-bold text-base">De 12 Principes van Animatie (Thomas & Johnston)</h4>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">#Referentie</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Uit "The Illusion of Life" + de moderne, kritische herindeling door Hjalti Hjalmarson (Blender).</p>
+                </div>
+                <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 space-y-5">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-4">
+                  ${PRINCIPLES_12.map(p => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${p.n}</span>
+                        <h5 class="font-semibold text-sm">${p.title}</h5>
+                      </div>
+                      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${p.text}</p>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
+                  <p class="text-xs font-semibold text-amber-900 dark:text-amber-300 mb-2">💡 Docent-tip — "Improved" 12 principles (door Hjalti Hjalmarson)</p>
+                  <p class="text-xs text-amber-800/90 dark:text-amber-200/80 mb-3">Peter Wassink: "Ik zie Disney's 12 principes als historisch belangrijk, maar niet per se de definitieve afbakening."</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${HJALTI_PRINCIPLES.map(h => `<span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/60 text-[11px] font-medium text-amber-900 dark:text-amber-200">${h}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+            sec.appendChild(acc);
+          }
+
+          if (matchTerms) {
+            totalRenderedBlocks++;
+            const acc = document.createElement('details');
+            acc.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
+            if (state.search) acc.open = true;
+            acc.innerHTML = `
+              <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-bold text-base">Animatie Terminologie (Vaktaal)</h4>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">#Cheatsheet</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${TERMINOLOGY.length} kernbegrippen van Key Drawing tot Smears en Settle.</p>
+                </div>
+                <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div class="p-5 pt-4 border-t border-slate-100 dark:border-slate-800 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${TERMINOLOGY.map(t => `
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                    <div class="font-semibold text-xs text-indigo-700 dark:text-indigo-400">${t.term}</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${t.def}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+            sec.appendChild(acc);
+          }
+
+          if (matchSpeeds) {
+            totalRenderedBlocks++;
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
+            card.innerHTML = `
+              <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-bold text-base">Cheatsheet: Stuff and its speed (25 fps singles)</h4>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">#Cheatsheet</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Handige referentietabel om snelheden realistisch om te rekenen naar centimeters per frame.</p>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                    <tr>
+                      <th class="px-5 py-3 font-semibold">Onderwerp</th>
+                      <th class="px-5 py-3 font-semibold">Snelheid (km/u)</th>
+                      <th class="px-5 py-3 font-semibold">Verplaatsing / frame</th>
+                      <th class="px-5 py-3 font-semibold">Opmerking</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${SPEEDS_DATA.map(s => `
+                      <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                        <td class="px-5 py-2.5 font-medium text-slate-900 dark:text-slate-100">${s.item}</td>
+                        <td class="px-5 py-2.5 text-slate-600 dark:text-slate-300">${s.kmh}</td>
+                        <td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-semibold">${s.cmfr}</span></td>
+                        <td class="px-5 py-2.5 text-slate-500 dark:text-slate-400">${s.note}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `;
+            sec.appendChild(card);
+          }
+
+          container.appendChild(sec);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. DYNAMISCHE KAARTEN PER CATEGORIE (Productie, Software, Inspiratie, Werkveld)
+      // -----------------------------------------------------------------------
+      const cardCats = CATEGORIES.filter(c => c.id !== 'all' && c.id !== 'start' && showSection(c.id));
+
+      cardCats.forEach(cat => {
+        const filteredCards = RESOURCE_CARDS.filter(item => {
+          if (item.category !== cat.id) return false;
+          if (state.tag && !item.tags.includes(state.tag)) return false;
+          const haystack = `${item.title} ${item.section} ${item.description} ${item.tags.join(' ')} ${item.links.map(l => l.label).join(' ')}`;
+          return matchesSearch(haystack);
+        });
+
+        // Speciale accordions & tabellen per categorie
+        const includeProcreateReview = cat.id === 'software' && (!state.tag || state.tag === '#2D') && matchesSearch('procreate dreams review docent ipad ui');
+        const includeOReillyQuote = cat.id === 'inspiratie' && (!state.tag || state.tag === '#Referentie') && matchesSearch('david oreilly process quote wijsheid');
+        const includeEdwinSuer = cat.id === 'werkveld' && (!state.tag || state.tag === '#Cheatsheet') && matchesSearch('edwin suer offerte tips all-in prijs freelance');
+        const includeStudios = cat.id === 'werkveld' && (
+          !state.tag || ['#2D', '#3D', '#StopMotion', '#HKU-Alumni'].includes(state.tag)
+        );
+
+        const matchingStudios = includeStudios ? STUDIOS.filter(s => {
+          if (state.tag === '#HKU-Alumni' && !s.hku) return false;
+          if (['#2D', '#3D', '#StopMotion'].includes(state.tag) && !s.types.includes(state.tag.replace('#', ''))) return false;
+          if (state.studioFilterType !== 'all' && !s.types.includes(state.studioFilterType)) return false;
+          if (state.studioOnlyHku && !s.hku) return false;
+          return matchesSearch(`${s.name} ${s.city} ${s.country} ${s.types.join(' ')} ${s.desc}`);
+        }) : [];
+
+        if (filteredCards.length === 0 && !includeProcreateReview && !includeOReillyQuote && !includeEdwinSuer && matchingStudios.length === 0) {
+          return;
+        }
+
+        const sec = document.createElement('section');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h3 class="text-xl font-bold tracking-tight flex items-center gap-2"><span>${cat.icon}</span> ${cat.label}</h3>`;
+
+        if (filteredCards.length > 0) {
+          const grid = document.createElement('div');
+          grid.className = 'grid md:grid-cols-2 lg:grid-cols-3 gap-4';
+
+          filteredCards.forEach(item => {
+            totalRenderedBlocks++;
+            const card = document.createElement('article');
+            card.className = 'flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-700/60 transition-all';
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${item.section}</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${item.title}</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-2">${item.description}</p>
+              </div>
+              <div class="mt-4 space-y-3">
+                ${item.links.length ? `
+                  <div class="flex flex-wrap gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    ${item.links.map(l => `
+                      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-medium transition-colors">
+                        <span>${l.label}</span>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                      </a>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                <div class="flex flex-wrap gap-1">
+                  ${item.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-medium">${t}</span>`).join('')}
+                </div>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+          sec.appendChild(grid);
+        }
+
+        // Procreate Dreams review accordion
+        if (includeProcreateReview) {
+          totalRenderedBlocks++;
+          const acc = document.createElement('details');
+          acc.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
+          acc.innerHTML = `
+            <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+              <div>
+                <h4 class="font-bold text-sm">📱 Procreate Dreams — Docent-review / Samenvatting</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Korte plus- en minpunten uit het document (door Cocoa Lopez Animation Studio).</p>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="p-5 pt-4 border-t border-slate-100 dark:border-slate-800 grid sm:grid-cols-2 gap-4 text-xs">
+              <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50">
+                <p class="font-semibold text-emerald-800 dark:text-emerald-300 mb-2">✅ Pluspunten</p>
+                <ul class="list-disc pl-4 space-y-1 text-emerald-900/90 dark:text-emerald-200/80">
+                  <li>Intuïtieve playback-bediening en lasso editing op de tijdlijn.</li>
+                  <li>Fijne zoom op de tijdlijn met vingers.</li>
+                  <li>Videolaag werkt erg goed.</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50">
+                <p class="font-semibold text-rose-800 dark:text-rose-300 mb-2">⚠️ Minpunten</p>
+                <ul class="list-disc pl-4 space-y-1 text-rose-900/90 dark:text-rose-200/80">
+                  <li>Onhandige UI, geen frame-voor-frame tijdlijn (alleen HH:MM:SS).</li>
+                  <li>Geen instances, geen lasso/move tool in tekenmodus, geen canvas flip.</li>
+                  <li>Geen brush-editing of custom project presets.</li>
+                </ul>
+              </div>
+            </div>
+          `;
+          sec.appendChild(acc);
+        }
+
+        // David O'Reilly "The Process" Quote
+        if (includeOReillyQuote) {
+          totalRenderedBlocks++;
+          const acc = document.createElement('details');
+          acc.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
+          acc.innerHTML = `
+            <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+              <div>
+                <h4 class="font-bold text-sm">💬 Quote: "The Process" — David O'Reilly (21 aug 2022)</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Korte, krachtige manifest-tekst over kunstenaarschap en doorzetten.</p>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="p-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm italic text-slate-700 dark:text-slate-300 leading-relaxed space-y-1">
+              <p>Examine yourself and the world carefully and sensitively.</p>
+              <p>Focus on whatever seems interesting and important.</p>
+              <p>Find what needs you to be expressed. Pursue ideas that require their form.</p>
+              <p>Isolate, amplify, organize and share the patterns you see.</p>
+              <p>Make the unknown familiar and disorganized ordered.</p>
+              <p>Show people the world they live in and change how they see it. Make them believe in the impossible.</p>
+              <p>Acquire whatever skills are necessary, and ask for help when you need it. Trust your own judgement.</p>
+              <p class="font-semibold not-italic text-indigo-600 dark:text-indigo-400 pt-1">Keep going.</p>
+            </div>
+          `;
+          sec.appendChild(acc);
+        }
+
+        // Offerte-tips Edwin Suer
+        if (includeEdwinSuer) {
+          totalRenderedBlocks++;
+          const acc = document.createElement('details');
+          acc.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
+          acc.innerHTML = `
+            <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+              <div>
+                <h4 class="font-bold text-sm">💶 Offerte-tips van Edwin Suer ("Nooit een all-in prijs offreren")</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Praktisch advies voor beginnende freelancers en zzp'ers.</p>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="p-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2 leading-relaxed">
+              <p><strong>NOOIT een all-in prijs offreren.</strong> Ook als er weinig of geen budget is, gelden dezelfde hoofdregels:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Doe alsof het een grote klus is, met alle toeters en bellen.</li>
+                <li>Neem de offerte persoonlijk door en leg uit hoe je werkt en onder welke voorwaarden.</li>
+                <li>Pas daarna geef je eventueel korting (op sommige posten, <em>nooit</em> op meerwerk).</li>
+                <li>Klanten met weinig budget zijn vaak het meest veeleisend qua wijzigingen: breng meerwerk altijd in rekening.</li>
+              </ul>
+            </div>
+          `;
+          sec.appendChild(acc);
+        }
+
+        // Studio Database Tabel
+        if (includeStudios) {
+          totalRenderedBlocks++;
+          const dbCard = document.createElement('div');
+          dbCard.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden';
+          dbCard.innerHTML = `
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-base">🏢 Studio-Database (${matchingStudios.length} getoond)</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Filter op techniek of bekijk waar HKU-alumni werken.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                ${['all', '2D', '3D', 'StopMotion'].map(t => `
+                  <button data-studio-type="${t}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    state.studioFilterType === t
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }">${t === 'all' ? 'Alle types' : t}</button>
+                `).join('')}
+                <button id="toggleHkuOnly" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                  state.studioOnlyHku
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }">🎓 HKU-Alumni</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th class="px-5 py-3 font-semibold">Studio</th>
+                    <th class="px-5 py-3 font-semibold">Plaats</th>
+                    <th class="px-5 py-3 font-semibold">Techniek</th>
+                    <th class="px-5 py-3 font-semibold">HKU</th>
+                    <th class="px-5 py-3 font-semibold">Profiel</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${matchingStudios.map(s => `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                      <td class="px-5 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${s.name}</td>
+                      <td class="px-5 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${s.city} <span class="text-[10px] text-slate-400">(${s.country})</span></td>
+                      <td class="px-5 py-3 whitespace-nowrap">
+                        <div class="flex gap-1">
+                          ${s.types.map(tp => `<span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">${tp}</span>`).join('')}
+                        </div>
+                      </td>
+                      <td class="px-5 py-3 whitespace-nowrap">
+                        ${s.hku ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 text-[10px] font-semibold">🎓 Alumni</span>' : '<span class="text-slate-300 dark:text-slate-600">—</span>'}
+                      </td>
+                      <td class="px-5 py-3 text-slate-600 dark:text-slate-300 min-w-[220px]">${s.desc}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          sec.appendChild(dbCard);
+
+          // Event listeners voor studio filter knoppen
+          dbCard.querySelectorAll('[data-studio-type]').forEach(b => {
+            b.addEventListener('click', () => {
+              state.studioFilterType = b.getAttribute('data-studio-type');
+              renderAll();
+            });
+          });
+          dbCard.querySelector('#toggleHkuOnly').addEventListener('click', () => {
+            state.studioOnlyHku = !state.studioOnlyHku;
+            renderAll();
+          });
+        }
+
+        container.appendChild(sec);
+      });
+
+      // Overzicht & lege staat
+      emptyState.classList.toggle('hidden', totalRenderedBlocks > 0);
+      summary.textContent = totalRenderedBlocks === 0
+        ? '0 onderdelen gevonden'
+        : `${totalRenderedBlocks} kennisblokken zichtbaar`;
+    }
+
+    // Init
+    renderNav();
+    renderAll();
+  </script>
+</body>
+</html>
